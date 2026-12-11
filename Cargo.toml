@@ -57,7 +57,7 @@ reqwest = { version = "0.13.5", features = ["json"], optional = true }
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "fs", "io-util", "time"], optional = false }
 
 # Serialization (optional)
-serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde = { version = "1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", optional = true }
 
 # Metrics (optional)
