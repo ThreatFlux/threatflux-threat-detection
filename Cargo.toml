@@ -34,7 +34,7 @@ system-clamav = ["clamav-engine"]
 anyhow = "1.0.104"
 thiserror = "2.0.21"
 log = "0.4.35"
-walkdir = "2.5.1"
+walkdir = "3.0.0"
 async-trait = "0.1.92"
 
 # Detection engines (with proper error handling for system dependencies)
