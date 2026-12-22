@@ -44,7 +44,7 @@ jobs:
       actions: write
       contents: write
       pull-requests: write
-    uses: ThreatFlux/github_actions/.github/workflows/reusable-auto-release.yml@7e4194276304e105765bee7b5158475b3fc830e8 # signed release guard candidate
+    uses: ThreatFlux/github_actions/.github/workflows/reusable-auto-release.yml@24f99af44824da77a11e9cbaaa00a176eead27dd # signed release guard candidate
     with:
       bump: ${{ github.event.inputs.version_bump || 'auto' }}
       # Before 1.0, breaking rules API changes increment the minor version.
