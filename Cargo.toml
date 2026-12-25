@@ -49,7 +49,7 @@ aho-corasick = { version = "1.1.5", optional = true }
 regex = { version = "1.13.2", optional = true }
 
 # Rule management (optional)
-git2 = { version = "0.21.0", optional = true }
+git2 = { version = "0.22.0", optional = true }
 time = { version = "0.3.55", features = ["large-dates", "macros", "parsing"], optional = true }
 reqwest = { version = "0.13.5", features = ["json"], optional = true }
 
