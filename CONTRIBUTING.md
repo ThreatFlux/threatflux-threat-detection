@@ -60,8 +60,10 @@ exercises the default feature set plus `pattern-matching`, `builtin-rules`, and
 
 Releases are automated. Merging to `main` runs the ThreatFlux auto-release
 workflow, which derives the version from the conventional commits since the last
-tag, updates `Cargo.toml`, and publishes the tag and GitHub Release. Do not bump
-the version by hand in a pull request.
+tag, updates `Cargo.toml`, and publishes the tag and GitHub Release. A changed
+dependency requirement that the published crate ships also leads to at least a
+patch release, whatever the commit type. Do not bump the version by hand in a
+pull request.
 
 The ThreatFlux automation GitHub App pushes the annotated release tag, and that
 tag starts `release.yml`. It verifies the tag is on `main`, builds and tests the
