@@ -4,16 +4,8 @@
 # this file, so `deny.toml`'s `[advisories] ignore` list repeats it and must be
 # kept in agreement.
 #
-# Every entry here reaches the graph only through `yara-x`, which the optional
-# `yara-engine` feature pulls in. A consumer on default features, or on
-# `default-features = false`, does not link any of them.
+# No advisory is ignored. Add an entry only with the dependency path that needs
+# it and the condition that lets it be removed again.
 
 [advisories]
-ignore = [
-    # Marvin timing attack in `rsa`, reached through `yara-x`.
-    # The advisory still applies to 0.10.0-rc.19; no fixed release exists.
-    "RUSTSEC-2023-0071",
-    # `bincode` 2.x is unmaintained. Reached through `yara-x`; no replacement
-    # is available to this crate until `yara-x` migrates.
-    "RUSTSEC-2025-0141",
-]
+ignore = []

@@ -2,10 +2,7 @@
 # This file controls dependency license and security checking
 
 [advisories]
-ignore = [
-    "RUSTSEC-2023-0071", # RSA timing attack - in yara-x dependency; no fixed release
-    "RUSTSEC-2025-0141", # bincode is unmaintained - in yara-x dependency
-]
+ignore = [] # Keep in agreement with .cargo/audit.toml.
 
 [licenses]
 allow = [
