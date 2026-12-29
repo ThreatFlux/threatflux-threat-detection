@@ -35,7 +35,7 @@ anyhow = "1.0.105"
 thiserror = "2.0.24"
 log = "0.4.35"
 walkdir = "3.1.1"
-async-trait = "0.1.92"
+async-trait = "0.1.95"
 
 # Detection engines (with proper error handling for system dependencies)
 # Use the protobuf sources shipped by YARA-X and retain its default runtime features.
@@ -54,7 +54,7 @@ time = { version = "0.3.55", features = ["large-dates", "macros", "parsing"], op
 reqwest = { version = "0.13.5", features = ["json"], optional = true }
 
 # Async support (always required for async-trait)
-tokio = { version = "1.55.0", features = ["rt", "rt-multi-thread", "macros", "fs", "io-util", "time"], optional = false }
+tokio = { version = "1.55.1", features = ["rt", "rt-multi-thread", "macros", "fs", "io-util", "time"], optional = false }
 
 # Serialization (optional)
 serde = { version = "1.0.230", features = ["derive"], optional = true }
