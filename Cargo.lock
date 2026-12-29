@@ -3478,7 +3478,7 @@ dependencies = [
 
 [[package]]
 name = "threatflux-threat-detection"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "aho-corasick",
  "anyhow",
