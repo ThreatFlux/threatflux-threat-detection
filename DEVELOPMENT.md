@@ -31,6 +31,7 @@ cargo test --locked
 cargo test --no-default-features --locked
 cargo test --all-features --locked
 cargo package --locked
+actionlint
 cargo hack check --feature-powerset --depth 2 --locked
 cargo audit --deny warnings
 cargo deny check
@@ -38,7 +39,8 @@ cargo deny check
 
 CI also checks every target and feature with Rust 1.95.0, runs the all-feature
 tests on Linux, macOS, and Windows, and compares the public API with the latest
-published release using `cargo-semver-checks`.
+published release using `cargo-semver-checks`. GitHub's dependency review rejects a pull
+request that adds a vulnerable dependency.
 
 `make help` lists shorter aliases. The Make targets use default features, so they
 do not replace the commands above.
@@ -67,10 +69,27 @@ condition with every entry.
 documentation checks before each commit. To use it:
 
 ```bash
-cp pre-commit-template .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
+hook="$(git rev-parse --git-path hooks/pre-commit)"
+if [ -e "$hook" ] || [ -L "$hook" ]; then
+  echo "$hook already exists: call pre-commit-template from it instead" >&2
+else
+  mkdir -p "$(dirname "$hook")"
+  cp pre-commit-template "$hook"
+  chmod +x "$hook"
+fi
 ```
 
-`setup-dev-tools.sh` installs the same hook together with rustfmt, Clippy, and
-several Cargo tools. Pass `--skip-system-deps`: the system packages it would
-otherwise install with `sudo` are not used by this crate.
+Git picks the path, so this works with a configured `core.hooksPath` and in a
+linked worktree. Hooks belong to the main repository, or to every repository that
+uses the same `core.hooksPath`, so the hook then runs for those too. If you already
+have a hook, keep it and add this line where the checks should run:
+
+```bash
+bash "$(git rev-parse --show-toplevel)/pre-commit-template" || exit 1
+```
+
+`setup-dev-tools.sh` installs rustfmt, Clippy, and several Cargo tools. It also
+copies the hook to `.git/hooks`, after a backup of any hook there, unless you pass
+`--skip-precommit`; pass it in a linked worktree or with `core.hooksPath` set. Pass
+`--skip-system-deps` too: the system packages it would otherwise install with
+`sudo` are not used by this crate.
