@@ -32,7 +32,7 @@ system-clamav = ["clamav-engine"]
 [dependencies]
 # Core dependencies
 anyhow = "1.0.105"
-thiserror = "2.0.24"
+thiserror = "2.0.27"
 log = "0.4.35"
 walkdir = "3.1.1"
 async-trait = "0.1.95"
@@ -51,14 +51,14 @@ regex = { version = "1.13.2", optional = true }
 # Rule management (optional)
 git2 = { version = "0.22.0", optional = true }
 time = { version = "0.3.55", features = ["large-dates", "macros", "parsing"], optional = true }
-reqwest = { version = "0.13.5", features = ["json"], optional = true }
+reqwest = { version = "0.13.6", features = ["json"], optional = true }
 
 # Async support (always required for async-trait)
 tokio = { version = "1.55.1", features = ["rt", "rt-multi-thread", "macros", "fs", "io-util", "time"], optional = false }
 
 # Serialization (optional)
 serde = { version = "1.0.230", features = ["derive"], optional = true }
-serde_json = { version = "1.0.157", optional = true }
+serde_json = { version = "1.0.158", optional = true }
 
 # Metrics (optional)
 prometheus = { version = "0.14.0", optional = true }
