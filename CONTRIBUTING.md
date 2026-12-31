@@ -31,19 +31,22 @@ Use clear commit messages written in the imperative mood. Commit subjects follow
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because
 release automation derives the next version from them: `fix:` produces a patch,
 `feat:` a minor, and a `!` suffix or `BREAKING CHANGE:` trailer a major release.
+While the crate is `0.x`, a breaking change produces a minor release instead.
 
 ## Local checks
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-features
-cargo test --no-default-features
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --locked
+cargo test --all-features --locked
+cargo test --no-default-features --locked
 ```
 
-The `yara-engine` and `clamav-engine` features need system components, so CI
-exercises the default feature set plus `pattern-matching`, `builtin-rules`, and
-`serde-support`.
+CI tests the default, no-default, and all-feature configurations on Linux, and
+all features on macOS and Windows. The all-feature build needs no system
+libraries and no running `clamd`. [`DEVELOPMENT.md`](DEVELOPMENT.md) lists every
+CI check.
 
 ## Pull-request checklist
 
@@ -58,14 +61,16 @@ exercises the default feature set plus `pattern-matching`, `builtin-rules`, and
 
 ## Release process
 
-Releases are automated. Merging to `main` runs the ThreatFlux auto-release
-workflow, which derives the version from the conventional commits since the last
-tag, updates `Cargo.toml`, and publishes the tag and GitHub Release. A changed
-dependency requirement that the published crate ships also leads to at least a
-patch release, whatever the commit type. Do not bump the version by hand in a
-pull request.
+Releases are automated. After CI and Security pass on `main`, `auto-release.yml`
+derives the version from the conventional commits since the last tag and opens a
+release pull request that updates the version. A changed dependency requirement
+that the published crate ships also leads to at least a patch release, whatever
+the commit type. Do not bump the version by hand in another pull request. The
+release pull request does not edit `CHANGELOG.md`; move the `Unreleased` entries
+into a dated section in a separate pull request before merging it.
 
-The ThreatFlux automation GitHub App pushes the annotated release tag, and that
+Once the release pull request is merged and CI and Security pass on it, the
+ThreatFlux automation GitHub App pushes the annotated release tag, and that
 tag starts `release.yml`. It verifies the tag is on `main`, builds and tests the
 release on Linux (x86_64 and arm64), macOS (arm64 and x86_64), and Windows,
 generates a CycloneDX SBOM, and publishes the crate through crates.io trusted

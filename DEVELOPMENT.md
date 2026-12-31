@@ -1,205 +1,76 @@
-# ThreatFlux Development Guide
+# Development
 
-This document explains how to set up your development environment to run the same quality checks locally that are performed in CI/CD.
+This guide covers local setup and checks for ThreatFlux Threat Detection. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the pull-request workflow.
 
-## Quick Setup
+## Prerequisites
 
-1. **Run the setup script:**
-   ```bash
-   ./setup-dev-tools.sh
-   ```
+- Rust, installed with [rustup](https://rustup.rs/). `rust-toolchain.toml` pins
+  the development toolchain with rustfmt and Clippy; the minimum supported
+  version is 1.95.0.
+- Git
+- Optional: `cargo-audit`, `cargo-deny`, `cargo-hack`, and `cargo-cyclonedx`
+  for the policy, feature, and SBOM checks below
 
-2. **That's it!** The script will install all necessary tools and set up pre-commit hooks.
+The crate needs no system libraries, but `rule-management` compiles bundled C
+code and needs a C compiler. A running `clamd` is only needed to try the
+`clamav-engine` feature against a real daemon; the tests do not require one.
 
-## What Gets Installed
+## Checks
 
-### Rust Components
-- **rustfmt** - Code formatting
-- **clippy** - Rust linter with security-focused rules
-
-### Cargo Tools
-- **cargo-audit** - Security vulnerability scanning
-- **cargo-deny** - License and dependency policy enforcement
-- **cargo-semver-checks** - Semantic versioning validation (optional)
-- **cargo-outdated** - Dependency update checking (optional)
-
-### System Dependencies
-- **libcapstone** - Disassembly engine (needed for binary-analysis)
-- **pkg-config** - Build system helper
-
-## Pre-commit Hooks
-
-The setup script installs a comprehensive pre-commit hook that runs:
-
-### 1. Code Quality Checks
-- ✅ **Format Check** - `cargo fmt --check`
-- ✅ **Linting** - `cargo clippy` with security-focused rules
-- ✅ **Build Test** - `cargo build --all-features`
-- ✅ **Unit Tests** - `cargo test --all-features`
-- ✅ **Documentation** - `cargo doc --all-features`
-
-### 2. Security Checks
-- ✅ **Vulnerability Scan** - `cargo audit`
-- ✅ **Dependency Policy** - `cargo deny check`
-- ✅ **Secret Detection** - Basic pattern matching for secrets
-- ✅ **TODO/FIXME Check** - Prevents uncommitted TODO comments
-
-### 3. Repository Health
-- ✅ **Large File Detection** - Prevents committing files >10MB
-- ✅ **License Validation** - Ensures all dependencies use approved licenses
-
-## Manual Commands
-
-You can run these checks manually at any time:
+CI runs these on every pull request:
 
 ```bash
-# Format your code
-cargo fmt
-
-# Run security-focused linting
-cargo clippy --all-targets --all-features -- -D warnings
-
-# Run tests
-cargo test --all-features
-
-# Check for security vulnerabilities
-cargo audit
-
-# Validate dependencies and licenses
+cargo fmt --all -- --check
+cargo check --all-targets --locked
+cargo check --all-targets --no-default-features --locked
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo clippy --all-targets --no-default-features --locked -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps --locked
+cargo test --locked
+cargo test --no-default-features --locked
+cargo test --all-features --locked
+cargo package --locked
+cargo hack check --feature-powerset --depth 2 --locked
+cargo audit --deny warnings
 cargo deny check
-
-# Build with all features
-cargo build --all-features
-
-# Generate documentation
-cargo doc --all-features --no-deps
 ```
 
-## Bypassing Pre-commit Hooks
+CI also checks every target and feature with Rust 1.95.0, runs the all-feature
+tests on Linux, macOS, and Windows, and compares the public API with the latest
+published release using `cargo-semver-checks`.
 
-In rare cases, you may need to bypass the pre-commit hooks:
+`make help` lists shorter aliases. The Make targets use default features, so they
+do not replace the commands above.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/lib.rs` | `ThreatDetector` and its configuration |
+| `src/engines/` | YARA, ClamAV, and pattern-matching engines |
+| `src/analysis/` | Threat-level scoring, classifications, and recommendations |
+| `src/rules/` | Built-in YARA rules, `RuleManager`, and rule fetching |
+| `src/types.rs` | Result types and the `DetectionEngine` trait |
+| `tests/` | Integration tests |
+| `scripts/prepare_api_baseline.py` | Prepares the baseline for the CI API check |
+
+## Advisory ignores
+
+`cargo audit` reads `.cargo/audit.toml` and `cargo deny` reads `deny.toml`. Keep
+the two ignore lists in agreement, and record the dependency path and removal
+condition with every entry.
+
+## Git hook
+
+`pre-commit-template` runs formatting, Clippy, tests, audit, deny, build, and
+documentation checks before each commit. To use it:
 
 ```bash
-# Skip pre-commit hooks for a single commit
-git commit --no-verify -m "emergency fix"
-
-# Temporarily disable pre-commit hook
-chmod -x .git/hooks/pre-commit
-
-# Re-enable pre-commit hook
+cp pre-commit-template .git/hooks/pre-commit
 chmod +x .git/hooks/pre-commit
 ```
 
-## Repository-Specific Notes
-
-### Binary Analysis Repository
-Requires system dependencies for disassembly:
-- **macOS**: `brew install capstone pkg-config`
-- **Ubuntu/Debian**: `sudo apt-get install libcapstone-dev pkg-config`
-- **CentOS/RHEL**: `sudo yum install capstone-devel pkg-config`
-
-### Package Security Repositories
-May require additional network access for vulnerability database updates.
-
-## Troubleshooting
-
-### "command not found: cargo-audit"
-```bash
-cargo install cargo-audit
-```
-
-### "command not found: cargo-deny"
-```bash
-cargo install cargo-deny
-```
-
-### "libcapstone not found" (Binary Analysis)
-**macOS:**
-```bash
-brew install capstone
-```
-
-**Linux:**
-```bash
-sudo apt-get install libcapstone-dev pkg-config
-```
-
-### Pre-commit Hook Not Running
-Check that the hook is executable:
-```bash
-ls -la .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
-```
-
-### Slow Pre-commit Checks
-The first run may be slow due to dependency compilation. Subsequent runs use cached builds and are much faster.
-
-You can also run individual checks:
-```bash
-# Just format and lint (fastest)
-cargo fmt --check && cargo clippy
-
-# Skip tests in pre-commit by editing .git/hooks/pre-commit
-# Comment out the test section if needed for rapid iteration
-```
-
-## CI/CD Parity
-
-The pre-commit hooks are designed to run the same checks as CI/CD:
-
-| Check | Local Command | CI/CD Workflow |
-|-------|---------------|----------------|
-| Format | `cargo fmt --check` | `cargo fmt --all -- --check` |
-| Lint | `cargo clippy` | Security-focused clippy rules |
-| Test | `cargo test` | `cargo test --all-features` |
-| Audit | `cargo audit` | Security audit workflow |
-| Deny | `cargo deny check` | Dependency validation |
-| Build | `cargo build` | Multi-target builds |
-
-## Updating Tools
-
-Keep your tools up to date:
-
-```bash
-# Update Rust toolchain
-rustup update
-
-# Update cargo tools
-cargo install cargo-audit --force
-cargo install cargo-deny --force
-cargo install cargo-semver-checks --force --locked
-cargo install cargo-outdated --force
-
-# Update advisory database
-cargo audit --update
-```
-
-## Configuration Files
-
-### `.clippy.toml` (if present)
-Repository-specific clippy configuration.
-
-### `deny.toml`
-Dependency and license policy configuration. See individual repositories for specific policies.
-
-### `.rustfmt.toml` (if present)
-Code formatting configuration.
-
-## Getting Help
-
-- **Pre-commit issues**: Check this guide and repository issues
-- **Rust toolchain**: https://rustup.rs/
-- **Cargo tools**: Individual tool documentation
-- **CI/CD workflows**: See `.github/workflows/` in each repository
-
-## Contributing
-
-When contributing:
-
-1. ✅ Ensure all pre-commit checks pass
-2. ✅ Add tests for new functionality  
-3. ✅ Update documentation as needed
-4. ✅ Follow existing code style and patterns
-5. ✅ Keep commits focused and atomic
-
-The pre-commit hooks help ensure code quality and consistency across all ThreatFlux repositories.
+`setup-dev-tools.sh` installs the same hook together with rustfmt, Clippy, and
+several Cargo tools. Pass `--skip-system-deps`: the system packages it would
+otherwise install with `sudo` are not used by this crate.

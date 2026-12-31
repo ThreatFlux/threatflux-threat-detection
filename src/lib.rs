@@ -1,16 +1,19 @@
 //! # ThreatFlux Threat Detection Library
 //!
-//! A comprehensive threat detection framework for malware analysis, YARA scanning,
-//! and security assessment. Supports multiple detection engines and rule sources.
+//! Runs a file or byte buffer through the enabled detection engines and returns
+//! one combined [`ThreatAnalysis`]. The result is evidence for a security review,
+//! not a malware verdict.
 //!
-//! ## Features
+//! ## Engines and features
 //!
-//! - **YARA Integration**: Full YARA-X support with custom rule compilation
-//! - **Multi-Engine Support**: YARA, ClamAV, pattern matching engines
-//! - **Rule Management**: Automatic rule updates from multiple sources
-//! - **Threat Classification**: Comprehensive threat categorization and scoring
-//! - **Async Scanning**: High-performance concurrent scanning
-//! - **Metrics**: Prometheus metrics for monitoring and performance
+//! - `pattern-matching` (default): a fixed list of strings and regular expressions
+//! - `yara-engine`: YARA-X, with the `builtin-rules` set and custom rules
+//! - `clamav-engine`: a running `clamd` daemon
+//! - `rule-management`: reads rule text from HTTP(S), local Git, or file sources
+//! - `serde-support` (default): Serde derives on the public result types
+//!
+//! See the README for limitations, including unfinished directory scanning and
+//! limits that the engines do not enforce.
 //!
 //! ## Quick Start
 //!
@@ -69,13 +72,13 @@ pub struct ThreatDetectorConfig {
     pub enable_clamav: bool,
     /// Enable pattern matching
     pub enable_patterns: bool,
-    /// Maximum file size to scan (bytes)
+    /// Maximum file size to scan (bytes); not enforced by the engines yet
     pub max_file_size: u64,
-    /// Scan timeout (seconds)
+    /// Scan timeout (seconds); applied by the ClamAV engine only
     pub scan_timeout: u64,
-    /// Maximum concurrent scans
+    /// Maximum concurrent scans; not enforced yet
     pub max_concurrent_scans: usize,
-    /// Custom rule sources
+    /// Custom rule sources; not read yet
     pub rule_sources: Vec<String>,
 }
 
@@ -155,7 +158,10 @@ impl ThreatDetector {
         self.scan(target).await
     }
 
-    /// Scan a directory recursively
+    /// Placeholder for directory scanning
+    ///
+    /// No engine accepts a directory target yet, so this returns one empty
+    /// analysis and does not walk the tree.
     pub async fn scan_directory<P: AsRef<Path>>(&self, path: P) -> Result<Vec<ThreatAnalysis>> {
         let target = ScanTarget::Directory(path.as_ref().to_path_buf());
 
@@ -165,7 +171,10 @@ impl ThreatDetector {
         Ok(vec![single_result])
     }
 
-    /// Scan with custom YARA rule
+    /// Scan with custom YARA rules only
+    ///
+    /// Returns [`ThreatError::EngineNotAvailable`] unless the `yara-engine`
+    /// feature is compiled in and YARA is enabled in the configuration.
     pub async fn scan_with_rule(&self, target: ScanTarget, rule: &str) -> Result<ThreatAnalysis> {
         // Find YARA engine and use custom rule
         for engine in &self.engines {
@@ -239,7 +248,9 @@ impl ThreatDetector {
         })
     }
 
-    /// Update threat detection rules
+    /// Ask every engine to update its rules
+    ///
+    /// No built-in engine implements updates yet, so this currently does nothing.
     pub async fn update_rules(&mut self) -> Result<()> {
         for engine in &mut self.engines {
             if let Err(e) = engine.update_rules().await {
@@ -269,8 +280,11 @@ impl ThreatDetector {
 }
 
 impl Default for ThreatDetector {
+    /// Create a detector without any engines
+    ///
+    /// Every scan reports a clean result. Use [`ThreatDetector::new`] instead.
     fn default() -> Self {
-        // This is a placeholder - the actual implementation would be async
+        // Engine construction is async, so it cannot happen here.
         Self {
             engines: Vec::new(),
             config: Arc::new(ScanConfig {
