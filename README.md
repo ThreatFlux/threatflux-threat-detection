@@ -57,6 +57,7 @@ and `async-scanning` currently add no functionality.
 ```toml
 [dependencies]
 threatflux-threat-detection = "0.3"
+anyhow = "1" # for the return type of the examples
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

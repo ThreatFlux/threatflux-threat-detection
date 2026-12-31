@@ -11,6 +11,8 @@ This guide covers local setup and checks for ThreatFlux Threat Detection. See
 - Git
 - Optional: `cargo-audit`, `cargo-deny`, `cargo-hack`, and `cargo-cyclonedx`
   for the policy, feature, and SBOM checks below
+- Optional: [actionlint](https://github.com/rhysd/actionlint) 1.7.12, the version
+  CI uses, for the workflow check. `setup-dev-tools.sh` does not install it.
 
 The crate needs no system libraries, but `rule-management` compiles bundled C
 code and needs a C compiler. A running `clamd` is only needed to try the
