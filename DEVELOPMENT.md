@@ -13,6 +13,8 @@ This guide covers local setup and checks for ThreatFlux Threat Detection. See
   for the policy, feature, and SBOM checks below
 - Optional: [actionlint](https://github.com/rhysd/actionlint) 1.7.12, the version
   CI uses, for the workflow check. `setup-dev-tools.sh` does not install it.
+- Optional: [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) 0.9.4 and
+  the `llvm-tools-preview` component of rustup, for the coverage report
 
 The crate needs no system libraries, but `rule-management` compiles bundled C
 code and needs a C compiler. A running `clamd` is only needed to try the
@@ -43,6 +45,12 @@ CI also checks every target and feature with Rust 1.95.0, runs the all-feature
 tests on Linux, macOS, and Windows, and compares the public API with the latest
 published release using `cargo-semver-checks`. GitHub's dependency review rejects a pull
 request that adds a vulnerable dependency.
+
+On `main`, CI also generates a coverage report:
+
+```bash
+cargo llvm-cov --workspace --all-features --locked --lcov --output-path lcov.info
+```
 
 `make help` lists shorter aliases. The Make targets use default features, so they
 do not replace the commands above.

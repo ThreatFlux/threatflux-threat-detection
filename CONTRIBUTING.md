@@ -45,8 +45,8 @@ cargo test --no-default-features --locked
 
 CI tests the default, no-default, and all-feature configurations on Linux, and
 all features on macOS and Windows. The all-feature build needs no system
-libraries and no running `clamd`. [`DEVELOPMENT.md`](DEVELOPMENT.md) lists every
-CI check.
+libraries and no running `clamd`. [`DEVELOPMENT.md`](DEVELOPMENT.md) covers the
+other CI checks.
 
 ## Pull-request checklist
 
