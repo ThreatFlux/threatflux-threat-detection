@@ -69,9 +69,11 @@ condition with every entry.
 documentation checks before each commit. To use it:
 
 ```bash
-hook="$(git rev-parse --git-path hooks/pre-commit)"
-if [ -e "$hook" ] || [ -L "$hook" ]; then
-  echo "$hook already exists: call pre-commit-template from it instead" >&2
+hook="$(git rev-parse --git-common-dir)/hooks/pre-commit"
+if git config core.hooksPath > /dev/null; then
+  echo "core.hooksPath is set: add the lines below to your own hook" >&2
+elif [ -e "$hook" ] || [ -L "$hook" ]; then
+  echo "$hook already exists: add the lines below to it" >&2
 else
   mkdir -p "$(dirname "$hook")"
   cp pre-commit-template "$hook"
@@ -79,13 +81,20 @@ else
 fi
 ```
 
-Git picks the path, so this works with a configured `core.hooksPath` and in a
-linked worktree. Hooks belong to the main repository, or to every repository that
-uses the same `core.hooksPath`, so the hook then runs for those too. If you already
-have a hook, keep it and add this line where the checks should run:
+This installs the hook for this repository only, linked worktrees included. If you
+have a hook already, or share one directory of hooks between repositories, keep it
+and turn the checks on for this repository:
 
 ```bash
-bash "$(git rev-parse --show-toplevel)/pre-commit-template" || exit 1
+git config --local threatflux.precommit true
+```
+
+Then add these lines to your hook. Repositories without that setting skip them:
+
+```bash
+if [ "$(git config --local --type=bool threatflux.precommit)" = true ]; then
+  bash "$(git rev-parse --show-toplevel)/pre-commit-template" || exit 1
+fi
 ```
 
 `setup-dev-tools.sh` installs rustfmt, Clippy, and several Cargo tools. It also
