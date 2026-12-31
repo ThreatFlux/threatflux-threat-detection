@@ -305,27 +305,24 @@ impl PatternEngine {
 
         // Regex pattern matching
         if let Some(ref regex_matcher) = self.regex_patterns {
-            let matches_set = regex_matcher.matches(&content);
-            for (pattern_idx, _) in matches_set.iter().enumerate() {
-                if matches_set.matched(pattern_idx) {
-                    let pattern_name = format!("regex_pattern_{}", pattern_idx);
-                    let yara_match = YaraMatch {
-                        rule_identifier: pattern_name.clone(),
-                        tags: vec!["pattern".to_string(), "regex".to_string()],
-                        metadata: HashMap::from([
-                            ("type".to_string(), "regex".to_string()),
-                            ("pattern_id".to_string(), pattern_idx.to_string()),
-                        ]),
-                        strings: vec![StringMatch {
-                            identifier: format!("${}", pattern_idx),
-                            offset: 0, // Regex doesn't provide exact offset easily
-                            length: 0,
-                            value: Some(pattern_name),
-                        }],
-                    };
-                    matches.push(yara_match);
-                    patterns_matched = patterns_matched.saturating_add(1);
-                }
+            for pattern_idx in &regex_matcher.matches(&content) {
+                let pattern_name = format!("regex_pattern_{}", pattern_idx);
+                let yara_match = YaraMatch {
+                    rule_identifier: pattern_name.clone(),
+                    tags: vec!["pattern".to_string(), "regex".to_string()],
+                    metadata: HashMap::from([
+                        ("type".to_string(), "regex".to_string()),
+                        ("pattern_id".to_string(), pattern_idx.to_string()),
+                    ]),
+                    strings: vec![StringMatch {
+                        identifier: format!("${}", pattern_idx),
+                        offset: 0, // Regex doesn't provide exact offset easily
+                        length: 0,
+                        value: Some(pattern_name),
+                    }],
+                };
+                matches.push(yara_match);
+                patterns_matched = patterns_matched.saturating_add(1);
             }
         }
 
@@ -482,5 +479,121 @@ impl PatternEngine {
             .get(pattern_id)
             .cloned()
             .unwrap_or_else(|| format!("unknown_pattern_{}", pattern_id))
+    }
+}
+
+#[cfg(all(test, feature = "pattern-matching"))]
+mod tests {
+    use super::*;
+
+    /// Text to scan and the indexes of the built-in regexes that match it.
+    type RegexSample = (String, &'static [usize]);
+
+    /// One sample for each built-in regex.
+    fn regex_samples() -> [RegexSample; 5] {
+        [
+            // Bitcoin address
+            ("1BoatSLRHtKNngkdXEeobR76b53LETtpyT".to_string(), &[0]),
+            // Monero address; its 95 characters are also a Base64 run
+            (format!("4A{}", "z".repeat(93)), &[1, 3]),
+            // IP address and port
+            ("connect 10.0.0.1:4444 now".to_string(), &[2]),
+            // Base64 data
+            ("QUFB".repeat(15), &[3]),
+            // URL with a suspicious TLD
+            ("http://example.tk".to_string(), &[4]),
+        ]
+    }
+
+    async fn scan_text(engine: &PatternEngine, content: &str) -> ThreatAnalysis {
+        engine
+            .scan(ScanTarget::Memory {
+                data: content.as_bytes().to_vec(),
+                name: None,
+            })
+            .await
+            .expect("in-memory scan should succeed")
+    }
+
+    fn rule_identifiers(analysis: &ThreatAnalysis) -> Vec<&str> {
+        analysis
+            .matches
+            .iter()
+            .map(|m| m.rule_identifier.as_str())
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn reports_each_builtin_regex_on_its_own() {
+        let engine = PatternEngine::new().await.expect("engine should build");
+
+        let mut reported = Vec::new();
+        let mut expected = Vec::new();
+        for (sample, ids) in regex_samples() {
+            let analysis = scan_text(&engine, &sample).await;
+            assert_eq!(analysis.scan_stats.patterns_matched, analysis.matches.len());
+            assert_eq!(analysis.indicators.len(), analysis.matches.len());
+
+            reported.push((sample.clone(), rule_identifiers(&analysis).join(" ")));
+            let ids: Vec<String> = ids.iter().map(|id| format!("regex_pattern_{id}")).collect();
+            expected.push((sample, ids.join(" ")));
+        }
+
+        assert_eq!(reported, expected);
+    }
+
+    #[tokio::test]
+    async fn reports_every_combination_of_builtin_regexes() {
+        let engine = PatternEngine::new().await.expect("engine should build");
+        let samples = regex_samples();
+
+        for mask in 0_u32..32 {
+            let mut lines = Vec::new();
+            let mut expected = std::collections::BTreeSet::new();
+            for (bit, (sample, ids)) in samples.iter().enumerate() {
+                if mask & (1 << bit) != 0 {
+                    lines.push(sample.as_str());
+                    expected.extend(ids.iter().map(|id| format!("regex_pattern_{id}")));
+                }
+            }
+
+            let analysis = scan_text(&engine, &lines.join("\n")).await;
+            let expected: Vec<String> = expected.into_iter().collect();
+            assert_eq!(rule_identifiers(&analysis), expected, "mask: {mask:05b}");
+        }
+    }
+
+    #[tokio::test]
+    async fn reports_each_builtin_string_on_its_own() {
+        let engine = PatternEngine::new().await.expect("engine should build");
+
+        for (id, pattern) in engine.string_pattern_list.iter().enumerate() {
+            let analysis = scan_text(&engine, pattern).await;
+            assert_eq!(
+                rule_identifiers(&analysis),
+                [format!("string_pattern_{id}")],
+                "pattern: {pattern}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn identifies_the_custom_regex_that_matched() {
+        let patterns = vec!["alpha".to_string(), "beta".to_string(), "gam+a".to_string()];
+        let engine = PatternEngine::with_patterns(Vec::new(), patterns)
+            .await
+            .expect("engine should build");
+
+        let analysis = scan_text(&engine, "only gamma here").await;
+        assert_eq!(rule_identifiers(&analysis), ["regex_pattern_2"]);
+        let matched = analysis.matches.first().expect("one match");
+        assert_eq!(
+            matched.metadata.get("pattern_id").map(String::as_str),
+            Some("2")
+        );
+        assert_eq!(
+            matched.strings.first().map(|s| s.identifier.as_str()),
+            Some("$2")
+        );
     }
 }

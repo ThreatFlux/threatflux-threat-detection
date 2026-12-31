@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The pattern engine dropped regex matches: it tested each match's position in
+  the results instead of the pattern's own index. A sample that matched only the
+  IP:port, Base64, or suspicious-TLD URL pattern was reported as no match, and
+  other combinations lost some matches. Every matching pattern is now reported,
+  so scans can return more matches and a higher threat level than before.
+
 ## [0.3.0] - 2026-11-22
 
 ### Changed
