@@ -160,8 +160,11 @@ impl ThreatDetector {
 
     /// Placeholder for directory scanning
     ///
-    /// No engine accepts a directory target yet, so this returns one empty
-    /// analysis and does not walk the tree.
+    /// Hands the directory to every engine as a single target and returns one
+    /// combined analysis. It does not walk the tree, and no engine scans a
+    /// directory target yet, so the files inside are not checked. The analysis can
+    /// still carry an engine's own indicators, for example that the ClamAV daemon
+    /// is unavailable.
     pub async fn scan_directory<P: AsRef<Path>>(&self, path: P) -> Result<Vec<ThreatAnalysis>> {
         let target = ScanTarget::Directory(path.as_ref().to_path_buf());
 
@@ -282,7 +285,11 @@ impl ThreatDetector {
 impl Default for ThreatDetector {
     /// Create a detector without any engines
     ///
-    /// Every scan reports a clean result. Use [`ThreatDetector::new`] instead.
+    /// With no engines, a scan that succeeds has detected nothing and reports a
+    /// clean result. [`scan_file`](Self::scan_file) still returns an error for a
+    /// missing file, and [`scan_with_rule`](Self::scan_with_rule) returns
+    /// [`ThreatError::EngineNotAvailable`]. Use [`ThreatDetector::new`] or
+    /// [`ThreatDetector::with_config`] instead.
     fn default() -> Self {
         // Engine construction is async, so it cannot happen here.
         Self {

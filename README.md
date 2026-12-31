@@ -120,8 +120,10 @@ async fn main() -> anyhow::Result<()> {
 ```
 
 Walk directories yourself and call `scan_file` per entry. `scan_directory` is
-present but unfinished: no engine accepts a directory target, so it reports a
-single empty analysis rather than scanning the tree.
+present but unfinished: it hands the directory to the engines as one target and
+returns one combined analysis, without walking the tree or scanning any file in
+it. That analysis can still carry an engine's own indicators, such as an
+unavailable `clamd`.
 
 ## Configuration
 
@@ -210,8 +212,10 @@ async fn main() -> anyhow::Result<()> {
   clean result can mean an engine never ran. If `clamd` was unreachable when the
   detector was created, the result carries a low-severity indicator instead of an
   error.
-- `ThreatDetector::default()` has no engines and reports every input as clean.
-  Use `new` or `with_config`.
+- `ThreatDetector::default()` has no engines, so a scan that succeeds has
+  detected nothing and reports a clean result. `scan_file` still returns an error
+  for a missing file, and `scan_with_rule` returns
+  `ThreatError::EngineNotAvailable`. Use `new` or `with_config`.
 - The built-in rule set is a small offline baseline, not a maintained feed.
 - ClamAV support requires a reachable `clamd`; the library does not start one.
 - `git2` is built without HTTPS or SSH support, so a `Git` rule source must be a
