@@ -218,7 +218,7 @@ pub enum ScanTarget {
     File(PathBuf),
     /// Scan data in memory
     Memory { data: Vec<u8>, name: Option<String> },
-    /// Scan a directory recursively
+    /// A directory; no engine scans one yet
     Directory(PathBuf),
 }
 

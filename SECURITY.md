@@ -42,12 +42,12 @@ not a containment boundary. Applications remain responsible for:
 
 - treating scanned input as hostile and running scans in an isolated process,
   container, or VM. Nothing here sandboxes a sample;
-- treating a clean result as inconclusive. Engine failures are logged and
-  skipped, `scan_directory` does not walk a tree, and `max_file_size` and
-  `max_concurrent_scans` are not enforced by the engines, so callers must bound
-  input size and concurrency themselves;
-- vetting external rule sources. With `rule-management`, rules are fetched over
-  the network and compiled; a hostile rule source is a code-execution and
+- treating a clean result as inconclusive. The default features run only a fixed
+  pattern list, engine failures are logged and skipped, `scan_directory` does not
+  walk a tree, and `max_file_size` and `max_concurrent_scans` are not enforced by
+  the engines, so callers must bound input size and concurrency themselves;
+- vetting external rule sources. `rule-management` fetches rules over the network
+  for the application to compile; a hostile rule source is a code-execution and
   denial-of-service risk;
 - securing the ClamAV socket or host used by `clamav-engine`, which is an
   external trust dependency; and

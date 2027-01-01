@@ -2,6 +2,8 @@
 # This file controls dependency license and security checking
 
 [advisories]
+# Preserve coverage of transitive dependencies across cargo-deny upgrades.
+unmaintained = "all"
 ignore = [] # Keep in agreement with .cargo/audit.toml.
 
 [licenses]

@@ -6,9 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The pattern engine dropped regex matches: it tested each match's position in
+  the results instead of the pattern's own index. A sample that matched only the
+  IP:port, Base64, or suspicious-TLD URL pattern was reported as no match, and
+  other combinations lost some matches. Every matching pattern is now reported,
+  so scans can return more matches and a higher threat level than before.
+
+## [0.3.0] - 2026-11-22
+
 ### Changed
 
-- In 0.3.0, `RuleSource::last_updated` uses `Option<RuleTimestamp>`. The
+- `RuleSource::last_updated` uses `Option<RuleTimestamp>`. The
   timestamp preserves 0.2 UTC serialization, including signed years, leap
   seconds, and nanosecond precision. See the README for migration instructions.
 
@@ -92,7 +102,8 @@ This version was tagged but never published to crates.io.
 - Initial release of the threat detection library with pattern matching,
   built-in rules, and optional YARA, ClamAV, rule-update, and metrics support.
 
-[Unreleased]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.3.4...HEAD
+[0.3.0]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.6...v0.3.0
 [0.2.3]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.0...v0.2.1
