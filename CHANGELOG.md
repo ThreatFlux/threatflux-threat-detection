@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.5] - 2027-01-01
+
+### Changed
+
+- Raised the dependency requirements to `thiserror` 2.0.28, `reqwest` 0.13.6, `serde_json`
+  1.0.158, and `uuid` 1.30.1.
+
 ### Fixed
 
 - The pattern engine dropped regex matches: it tested each match's position in
@@ -102,7 +109,8 @@ This version was tagged but never published to crates.io.
 - Initial release of the threat detection library with pattern matching,
   built-in rules, and optional YARA, ClamAV, rule-update, and metrics support.
 
-[Unreleased]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.3.4...v0.3.5
 [0.3.0]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.6...v0.3.0
 [0.2.3]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/ThreatFlux/threatflux-threat-detection/compare/v0.2.1...v0.2.2
