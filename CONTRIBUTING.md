@@ -66,8 +66,8 @@ derives the version from the conventional commits since the last tag and opens a
 release pull request that updates the version. A changed dependency requirement
 that the published crate ships also leads to at least a patch release, whatever
 the commit type. Do not bump the version by hand in another pull request. The
-release pull request does not edit `CHANGELOG.md`; move the `Unreleased` entries
-into a dated section in a separate pull request before merging it.
+release pull request also moves the `Unreleased` entries of `CHANGELOG.md` into a
+dated section, so leave them under `Unreleased`.
 
 Once the release pull request is merged and CI and Security pass on it, the
 ThreatFlux automation GitHub App pushes the annotated release tag, and that
