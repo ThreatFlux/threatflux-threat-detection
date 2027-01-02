@@ -10,9 +10,10 @@ This guide covers local setup and checks for ThreatFlux Threat Detection. See
   version is 1.95.0.
 - Git
 - Optional: `cargo-audit`, `cargo-deny`, `cargo-hack`, and `cargo-cyclonedx`
-  for the policy, feature, and SBOM checks below
+  for the policy, feature, and SBOM checks below. `cargo install --locked` installs
+  each of them
 - Optional: [actionlint](https://github.com/rhysd/actionlint) 1.7.12, the version
-  CI uses, for the workflow check. `setup-dev-tools.sh` does not install it.
+  CI uses, for the workflow check
 - Optional: [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) 0.9.4 and
   the `llvm-tools-preview` component of rustup, for the coverage report
 
@@ -106,9 +107,3 @@ if [ "$(git config --local --type=bool threatflux.precommit)" = true ]; then
   bash "$(git rev-parse --show-toplevel)/pre-commit-template" || exit 1
 fi
 ```
-
-`setup-dev-tools.sh` installs rustfmt, Clippy, and several Cargo tools. It also
-copies the hook to `.git/hooks`, after a backup of any hook there, unless you pass
-`--skip-precommit`; pass it in a linked worktree or with `core.hooksPath` set. Pass
-`--skip-system-deps` too: the system packages it would otherwise install with
-`sudo` are not used by this crate.
