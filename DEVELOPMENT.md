@@ -10,8 +10,12 @@ This guide covers local setup and checks for ThreatFlux Threat Detection. See
   version is 1.95.0.
 - Git
 - Optional: `cargo-audit`, `cargo-deny`, `cargo-hack`, and `cargo-cyclonedx`
-  for the policy, feature, and SBOM checks below. `cargo install --locked` installs
-  each of them
+  for the policy, feature, and SBOM checks below:
+
+  ```bash
+  cargo install --locked cargo-audit cargo-deny cargo-hack cargo-cyclonedx
+  ```
+
 - Optional: [actionlint](https://github.com/rhysd/actionlint) 1.7.12, the version
   CI uses, for the workflow check
 - Optional: [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) 0.9.4 and
